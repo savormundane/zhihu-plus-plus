@@ -214,6 +214,9 @@ internal fun CommentItem(
     }
 }
 
+/** 评论正文相对评论行左缘的起点：头像宽度加头像与正文之间的间距。 */
+internal val CommentContentStart = AppDimens.AvatarSizeMedium + AppDimens.Space8
+
 /** 普通评论与转发共用头像列和正文起点；元信息较长时动作整组换行，保持右端对齐。 */
 @Composable
 internal fun CommentRowLayout(
@@ -228,7 +231,7 @@ internal fun CommentRowLayout(
 ) {
     val skin = LocalAppSkinTokens.current
     val avatarSize = AppDimens.AvatarSizeMedium
-    val gap = AppDimens.Space8
+    val gap = CommentContentStart - avatarSize
     Column(modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth()) {
             Box(

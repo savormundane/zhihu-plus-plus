@@ -52,12 +52,12 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.github.zly2006.zhihu.data.CommentSortOrder
 import com.github.zly2006.zhihu.i18n.CommentsStrings
 import com.github.zly2006.zhihu.navigation.SegmentCommentHolder
 import com.github.zly2006.zhihu.theme.AppSkinTokens
+import com.github.zly2006.zhihu.theme.LocalAppSkinTokens
 import com.github.zly2006.zhihu.ui.components.AppAlertDialog
 import com.github.zly2006.zhihu.ui.components.AppButton
 import com.github.zly2006.zhihu.ui.components.AppChip
@@ -289,7 +289,8 @@ internal fun CommentScreenRow(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 40.dp, top = 8.dp),
+                    // 子评论预览与父评论正文左对齐。
+                    .padding(start = CommentContentStart, top = 8.dp),
             ) {
                 if (commentItem.item.childComments.isNotEmpty()) {
                     commentItem.item.childComments.forEach { childComment ->
@@ -313,15 +314,16 @@ internal fun CommentScreenRow(
                     AppIcon(
                         Icons.AutoMirrored.Outlined.Comment,
                         contentDescription = null,
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier.size(AppDimens.IconSizeSmall),
                         tint = actionChipIconColor,
                     )
+                    // 与评论行的点赞、回复数字同一套皮肤字号，随系统字号缩放。
                     Text(
                         repliesLabel,
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Ellipsis,
-                        fontSize = 12.sp,
+                        style = LocalAppSkinTokens.current.footnote2,
                         modifier = Modifier.padding(vertical = 1.dp, horizontal = 4.dp),
                     )
                 }
