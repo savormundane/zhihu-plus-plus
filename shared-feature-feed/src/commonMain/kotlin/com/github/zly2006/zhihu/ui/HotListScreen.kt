@@ -148,6 +148,7 @@ fun HotListScreen(
                 initialLoadingContent = { ContentSkeleton(SkeletonLayout.Feed) },
                 loadError = { viewModel.errorMessage },
                 onRetry = { viewModel.retry(environment) },
+                isRefreshFailure = { viewModel.isRefreshFailure },
                 key = { it.stableKey },
                 topContent = {
                     item("hot_list_header") {

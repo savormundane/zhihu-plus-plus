@@ -63,6 +63,9 @@ val ProgressIndicatorFooter: @Composable (LazyListState) -> Unit = { state ->
 }
 
 private const val DUPLICATE_KEY_PREFIX = "PaginatedListDuplicateKey"
+private const val REFRESH_FAILURE_ITEM_KEY = "paginated_list_refresh_failure"
+const val PAGINATED_LIST_REFRESH_FAILURE_TAG = "paginated_list_refresh_failure"
+const val PAGINATED_LIST_REFRESH_RETRY_TAG = "paginated_list_refresh_retry"
 
 internal fun <T> uniquePaginatedListKeys(
     items: List<T>,
@@ -134,6 +137,7 @@ fun <T> PaginatedList(
     isLoading: () -> Boolean,
     loadError: () -> String?,
     onRetry: () -> Unit,
+    isRefreshFailure: () -> Boolean = { false },
     initialLoadingContent: (@Composable () -> Unit)? = null,
     canAutoLoadMore: Boolean = items.isNotEmpty(),
     emptyTitle: String = WidgetsStrings.emptyContent,
@@ -162,6 +166,14 @@ fun <T> PaginatedList(
     val ended = isEnd()
     val loading = isLoading()
     val error = loadError()
+    // 刷新失败时旧列表仍在显示，错误放在顶部；只在末尾显示会被误认为加载更多失败。
+    val showRefreshFailure = error != null && displayedItems.isNotEmpty() && isRefreshFailure()
+    LaunchedEffect(showRefreshFailure) {
+        // 刷新多从顶部发起；插入的首项会让列表锚定原首项，回到顶部才能看到提示。
+        if (showRefreshFailure && listState.firstVisibleItemIndex == 1 && listState.firstVisibleItemScrollOffset == 0) {
+            listState.scrollToItem(0)
+        }
+    }
     LaunchedEffect(shouldLoadMore, displayedItems.size, canAutoLoadMore, ended, loading, error) {
         if (shouldLoadMore && canAutoLoadMore && !ended && !loading && error == null) {
             loadMore()
@@ -182,6 +194,19 @@ fun <T> PaginatedList(
         contentPadding = contentPadding,
         reverseLayout = reverseLayout,
     ) {
+        if (showRefreshFailure && error != null) {
+            item(REFRESH_FAILURE_ITEM_KEY) {
+                AppMetadataLoadState(
+                    isLoading = false,
+                    errorMessage = error,
+                    hasContent = true,
+                    onRetry = onRetry,
+                    loadingTag = APP_LOAD_STATE_LOADING_TAG,
+                    errorTag = PAGINATED_LIST_REFRESH_FAILURE_TAG,
+                    retryTag = PAGINATED_LIST_REFRESH_RETRY_TAG,
+                )
+            }
+        }
         topContent(this)
 
         if (key != null) {
@@ -199,7 +224,7 @@ fun <T> PaginatedList(
 
         item {
             when {
-                error != null -> {
+                error != null && !showRefreshFailure -> {
                     AppEmptyState(
                         title = WidgetsStrings.loadFailed,
                         description = error,

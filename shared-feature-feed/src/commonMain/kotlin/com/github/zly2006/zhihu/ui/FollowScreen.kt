@@ -642,6 +642,7 @@ private fun FollowFeedScreen(
                 isLoading = { viewModel.isLoading || (page == 2 && !isActive) },
                 loadError = { viewModel.errorMessage },
                 onRetry = { viewModel.retry(environment) },
+                isRefreshFailure = { viewModel.isRefreshFailure },
             ) { item ->
                 FeedCard(
                     item = item,
