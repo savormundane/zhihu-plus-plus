@@ -126,6 +126,10 @@ fun ReadingPlayerBar(
     modifier: Modifier = Modifier,
 ) {
     val item = state.currentItem ?: return
+    val skin = LocalAppSkinTokens.current
+    val isMiuix = settingSkinIsMiuix()
+    // Miuix 皮肤下展开的播放面板改用皮肤色板与字号，不再带 Material 的色调抬升；Material 皮肤保持原样。
+    val barContainer = if (isMiuix) skin.surfaceContainer else MaterialTheme.colorScheme.surfaceContainerHighest
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -136,13 +140,13 @@ fun ReadingPlayerBar(
             modifier = Modifier
                 .appGlassBlur(
                     shape = barShape,
-                    tint = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = AppDimens.GlassContainerAlpha),
+                    tint = barContainer.copy(alpha = AppDimens.GlassContainerAlpha),
                 ).fillMaxWidth()
                 .testTag(READING_PLAYER_BAR_TAG),
             shape = barShape,
-            color = appGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHighest),
-            contentColor = MaterialTheme.colorScheme.onSurface,
-            tonalElevation = 3.dp,
+            color = appGlassContainerColor(barContainer),
+            contentColor = skin.onSurface,
+            tonalElevation = if (isMiuix) 0.dp else 3.dp,
             shadowElevation = 4.dp,
         ) {
             Column(
@@ -161,7 +165,7 @@ fun ReadingPlayerBar(
                     ) {
                         Text(
                             text = item.displayTitle,
-                            style = MaterialTheme.typography.titleSmall,
+                            style = if (isMiuix) skin.headline2 else MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -174,8 +178,8 @@ fun ReadingPlayerBar(
                                 append(" · ")
                                 append(item.contentType.displayName)
                             },
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = if (isMiuix) skin.footnote1 else MaterialTheme.typography.labelMedium,
+                            color = skin.onSurfaceVariantSummary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -328,8 +332,8 @@ private fun ReadingPlaybackSpeedMenu(
                     stateDescription = ReadingStrings.speedDescription(currentLabel.removeSuffix("×"))
                 },
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            color = LocalAppSkinTokens.current.secondaryVariant,
+            contentColor = LocalAppSkinTokens.current.onSecondaryVariant,
         ) {
             Row(
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -343,7 +347,7 @@ private fun ReadingPlaybackSpeedMenu(
                 )
                 Text(
                     text = currentLabel,
-                    style = MaterialTheme.typography.labelLarge,
+                    style = LocalAppSkinTokens.current.footnote1,
                     fontWeight = FontWeight.SemiBold,
                 )
             }
