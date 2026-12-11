@@ -84,6 +84,8 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
@@ -309,22 +311,50 @@ private fun Modifier.menuKeyboardFocus(active: Boolean, onDismissRequest: () -> 
         .focusGroup()
 }
 
+/**
+ * HyperOS 4 默认配色的图标按钮。玻璃按钮没有 enabled 参数，禁用时仍用同一尺寸和材质，只淡化图标、
+ * 拦截点击并标记禁用，避免可用状态切换时按钮在玻璃胶囊和 40dp 扁平按钮之间跳变。
+ */
+@Composable
+private fun MiuixGlassIconButton(
+    onClick: () -> Unit,
+    modifier: Modifier,
+    enabled: Boolean,
+    contentColor: Color,
+    content: @Composable () -> Unit,
+) {
+    GlassIconButton(
+        onClick = { if (enabled) onClick() },
+        modifier = modifier
+            .then(if (enabled) Modifier else Modifier.consumeAllPointerInput())
+            .sizeIn(minWidth = AppDimens.TouchTarget, minHeight = AppDimens.TouchTarget)
+            .semantics(mergeDescendants = true) {
+                role = Role.Button
+                if (!enabled) disabled()
+            },
+        backdrop = miuixGlassBackdrop(),
+        style = GlassDefaults.style(LocalAppTheme.current.isDarkTheme),
+        size = AppDimens.TouchTarget,
+    ) {
+        CompositionLocalProvider(LocalContentColor provides contentColor, MiuixContentColor provides contentColor) { content() }
+    }
+}
+
+/** 在内层点击处理之前消费指针事件，禁用的玻璃按钮不显示按压反馈。 */
+private fun Modifier.consumeAllPointerInput(): Modifier = pointerInput(Unit) {
+    awaitPointerEventScope {
+        while (true) {
+            awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
+        }
+    }
+}
+
 internal actual object MiuixPrimitives {
     @Composable
     actual fun iconButton(onClick: () -> Unit, modifier: Modifier, enabled: Boolean, colors: IconButtonColors, content: @Composable () -> Unit) {
-        /** 玻璃材质不能表达任意实色容器，显式配色及无 enabled API 的禁用态保留原生按钮。 */
-        if (enabled && useMiuixHyperOS4Style() && colors == IconButtonDefaults.iconButtonColors()) {
-            GlassIconButton(
-                onClick = onClick,
-                modifier = modifier
-                    .sizeIn(minWidth = AppDimens.TouchTarget, minHeight = AppDimens.TouchTarget)
-                    .semantics(mergeDescendants = true) { role = Role.Button },
-                backdrop = miuixGlassBackdrop(),
-                style = GlassDefaults.style(LocalAppTheme.current.isDarkTheme),
-                size = AppDimens.TouchTarget,
-            ) {
-                CompositionLocalProvider(LocalContentColor provides colors.contentColor, MiuixContentColor provides colors.contentColor) { content() }
-            }
+        /** 玻璃材质不能表达任意实色容器，显式配色保留原生按钮。 */
+        if (useMiuixHyperOS4Style() && colors == IconButtonDefaults.iconButtonColors()) {
+            MiuixGlassIconButton(onClick, modifier, enabled, if (enabled) colors.contentColor else colors.disabledContentColor, content)
             return
         }
         MiuixIconButton(
@@ -497,18 +527,8 @@ internal actual object MiuixPrimitives {
 
     @Composable
     actual fun filledTonalIconButton(onClick: () -> Unit, modifier: Modifier, enabled: Boolean, colors: IconButtonColors, content: @Composable () -> Unit) {
-        if (enabled && useMiuixHyperOS4Style() && colors == IconButtonDefaults.filledTonalIconButtonColors()) {
-            GlassIconButton(
-                onClick = onClick,
-                modifier = modifier
-                    .sizeIn(minWidth = AppDimens.TouchTarget, minHeight = AppDimens.TouchTarget)
-                    .semantics(mergeDescendants = true) { role = Role.Button },
-                backdrop = miuixGlassBackdrop(),
-                style = GlassDefaults.style(LocalAppTheme.current.isDarkTheme),
-                size = AppDimens.TouchTarget,
-            ) {
-                CompositionLocalProvider(LocalContentColor provides colors.contentColor, MiuixContentColor provides colors.contentColor) { content() }
-            }
+        if (useMiuixHyperOS4Style() && colors == IconButtonDefaults.filledTonalIconButtonColors()) {
+            MiuixGlassIconButton(onClick, modifier, enabled, if (enabled) colors.contentColor else colors.disabledContentColor, content)
             return
         }
         MiuixIconButton(
