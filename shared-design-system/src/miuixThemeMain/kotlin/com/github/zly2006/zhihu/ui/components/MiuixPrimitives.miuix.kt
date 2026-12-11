@@ -19,6 +19,7 @@ package com.github.zly2006.zhihu.ui.components
 
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -42,6 +43,7 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicSecureTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
@@ -665,9 +667,13 @@ internal actual object MiuixPrimitives {
 
     @Composable
     actual fun chip(label: @Composable () -> Unit, selected: Boolean, onClick: () -> Unit, modifier: Modifier, enabled: Boolean, leadingIcon: (@Composable () -> Unit)?, trailingIcon: (@Composable () -> Unit)?) {
+        // 纯黑模式下未选中筛选项的底色接近页面底色，补一圈细描边。
+        val amoledBorder = if (selected) null else appAmoledControlBorder()
         MiuixButton(
             onClick = onClick,
-            modifier = modifier.semantics { this.selected = selected },
+            modifier = modifier
+                .then(amoledBorder?.let { Modifier.border(it, RoundedCornerShape(AppDimens.CompactCornerRadius)) } ?: Modifier)
+                .semantics { this.selected = selected },
             enabled = enabled,
             minWidth = AppDimens.ChipMinWidth,
             minHeight = AppDimens.ChipHeight,

@@ -23,6 +23,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -411,6 +412,7 @@ fun AppSearchBar(
             /** clip 在 clickable 前，避免方形水波纹。 */
             .clip(RoundedCornerShape(AppDimens.SheetCornerRadius))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .then(appAmoledControlBorder()?.let { Modifier.border(it, RoundedCornerShape(AppDimens.SheetCornerRadius)) } ?: Modifier)
             .clickable(role = Role.Button, onClickLabel = hint, onClick = onClick)
             .padding(
                 start = AppDimens.SearchBarStartPadding,

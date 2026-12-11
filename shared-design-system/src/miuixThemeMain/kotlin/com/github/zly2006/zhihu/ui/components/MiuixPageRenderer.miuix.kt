@@ -17,6 +17,7 @@
 
 package com.github.zly2006.zhihu.ui.components
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
@@ -84,6 +85,7 @@ internal actual object MiuixPageRenderer {
                 Box(
                     Modifier
                         .matchParentSize()
+                        .then(appAmoledControlBorder()?.let { Modifier.border(it, androidx.compose.foundation.shape.CircleShape) } ?: Modifier)
                         .clip(androidx.compose.foundation.shape.CircleShape)
                         .semantics { contentDescription = hint }
                         .clickable(role = Role.Button, onClickLabel = hint, onClick = onClick),

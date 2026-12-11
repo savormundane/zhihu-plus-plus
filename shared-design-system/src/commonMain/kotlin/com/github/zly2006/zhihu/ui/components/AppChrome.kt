@@ -17,6 +17,7 @@
 
 package com.github.zly2006.zhihu.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -157,6 +158,14 @@ fun appGroupedCardColor(): Color = if (!settingSkinIsMiuix() && LocalAppTheme.cu
     MaterialTheme.colorScheme.surfaceContainerHighest
 } else {
     ListItemDefaults.segmentedColors().containerColor
+}
+
+/** 纯黑模式下近黑色容器与页面底色几乎无法区分，用细描边标出搜索框、未选中筛选项等控件的边界；其他模式返回 null。 */
+@Composable
+fun appAmoledControlBorder(): BorderStroke? {
+    val theme = LocalAppTheme.current
+    if (!theme.isDarkTheme || !theme.snapshot.amoledTheme) return null
+    return BorderStroke(AppDimens.Hairline, LocalAppSkinTokens.current.outline)
 }
 
 /** Miuix 原生顶栏仅支持字符串；复合标题按其尺寸 token 排版。 */
