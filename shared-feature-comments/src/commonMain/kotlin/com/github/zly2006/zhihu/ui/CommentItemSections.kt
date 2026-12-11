@@ -33,11 +33,10 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.InlineTextContent
@@ -349,6 +348,8 @@ internal fun CommentItemActions(
         val likeLabel = likeCount?.let(::formatCompactCount).orEmpty()
         val replyLabel = replyCount?.takeIf { it > 0 }?.let(::formatCompactCount).orEmpty()
         val target = AppDimens.TouchTarget
+        // 可见高度与 0.32.1 的行内操作接近；点击范围由系统扩展热区补足 48dp，不撑高评论行。
+        val pillHeight = AppDimens.ChipHeight
         val gap = ButtonGroupDefaults.ConnectedSpaceBetween
 
         fun chipWidth(label: String) = if (label.isEmpty()) {
@@ -377,7 +378,7 @@ internal fun CommentItemActions(
                 enabled = onLike != null,
                 modifier = Modifier
                     .width(if (showCounts) likeWidth else target)
-                    .heightIn(min = target)
+                    .height(pillHeight)
                     .testTag("${tagPrefix}_like_button_$id")
                     .semantics {
                         contentDescription = if (isLiked == true) CommentsStrings.unlike else CommentsStrings.like
@@ -405,7 +406,7 @@ internal fun CommentItemActions(
                 enabled = onReplies != null,
                 modifier = Modifier
                     .width(if (showCounts) replyWidth else target)
-                    .heightIn(min = target)
+                    .height(pillHeight)
                     .testTag("${tagPrefix}_reply_button_$id")
                     .semantics {
                         contentDescription = replyDescription
@@ -423,7 +424,7 @@ internal fun CommentItemActions(
     }
 }
 
-/** 评论行的中性动作；不为没有回调的统计数字提供按钮语义。 */
+/** 评论行的中性动作；不为没有回调的统计数字提供按钮语义。高度由调用方决定，小于 48dp 时由系统扩展点击热区。 */
 @Composable
 internal fun CommentActionPill(
     onClick: () -> Unit,
@@ -435,7 +436,7 @@ internal fun CommentActionPill(
     val skin = LocalAppSkinTokens.current
     AppButton(
         onClick = onClick,
-        modifier = modifier.sizeIn(minWidth = AppDimens.TouchTarget, minHeight = AppDimens.TouchTarget),
+        modifier = modifier.widthIn(min = AppDimens.TouchTarget),
         enabled = enabled,
         shape = shape,
         containerColor = skin.surfaceContainerHigh,
