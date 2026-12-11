@@ -47,6 +47,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -57,6 +58,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.paneTitle
@@ -639,8 +643,15 @@ internal fun CommentScreen(
         CommentsStrings.normalComments
     }
     val skin = LocalAppSkinTokens.current
+    // 翻页按钮贴着列表底边，避让量取列表底边到面板底边的实际距离，跟随输入区高度、字号和桌面编辑器变化。
+    var panelBottomInWindow by remember { mutableFloatStateOf(Float.NaN) }
+    var listBottomInWindow by remember { mutableFloatStateOf(Float.NaN) }
+    val listModifier = Modifier.onGloballyPositioned { listBottomInWindow = it.positionInWindow().y + it.size.height }
     Box(
-        modifier = Modifier.fillMaxSize().semantics { paneTitle = commentTitle },
+        modifier = Modifier
+            .fillMaxSize()
+            .onGloballyPositioned { panelBottomInWindow = it.positionInWindow().y + it.size.height }
+            .semantics { paneTitle = commentTitle },
     ) {
         Surface(
             modifier = Modifier
@@ -712,7 +723,7 @@ internal fun CommentScreen(
                             readOnly = readOnly,
                             threads = threads,
                             onQuickReply = ::openQuickReply,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).then(listModifier),
                         )
                     }
                 } else {
@@ -744,7 +755,7 @@ internal fun CommentScreen(
                             }
                         },
                         onQuickReply = if (closedMessage == null && replyRestriction == null) ::replyToRow else null,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).then(listModifier),
                     )
                 }
 
@@ -949,7 +960,9 @@ internal fun CommentScreen(
             }
         }
         if (showPageTurnFab) {
-            Box(Modifier.matchParentSize().padding(bottom = AppDimens.Space64)) {
+            val listBottomGap = (panelBottomInWindow - listBottomInWindow).takeIf { it.isFinite() && it >= 0f }
+            val pageTurnBottomGap = listBottomGap?.let { with(LocalDensity.current) { it.toDp() } } ?: AppDimens.Space64
+            Box(Modifier.matchParentSize().padding(bottom = pageTurnBottomGap)) {
                 PageTurnFab(preferenceName = "fabPageTurnComment", viewportTarget = pageTurnTarget)
             }
         }
