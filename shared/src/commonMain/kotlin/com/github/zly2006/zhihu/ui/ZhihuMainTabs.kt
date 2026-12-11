@@ -18,8 +18,14 @@
 package com.github.zly2006.zhihu.ui
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.material.icons.Icons
@@ -129,31 +135,39 @@ internal fun MainTabsPager(
         RefreshShortcutScope(active = { isActive && !pagerState.isScrollInProgress && pagerState.currentPage == pageIndex }) {
             val active = isActive && pagerState.currentPage == pageIndex
             when (page) {
-                MainTabPage.HomePage -> HomeScreen(
-                    scrollToTopTrigger = scrollToTopTrigger,
-                    innerPadding = innerPadding,
-                    showTopActions = showHomeTopActions,
-                    isActive = active,
-                    accountSheet = { visible, dismiss, unreadCount, showBadge ->
-                        AccountSettingSheet(visible, dismiss, unreadCount, showBadge)
-                    },
-                )
-                MainTabPage.FollowPage -> FollowScreen(
-                    scrollToTopTrigger = scrollToTopTrigger,
-                    innerPadding = innerPadding,
-                    parentPagerState = pagerState,
-                    isActive = active,
-                )
-                MainTabPage.HotListPage -> HotListScreen(
-                    innerPadding = innerPadding,
-                    scrollToTopTrigger = scrollToTopTrigger,
-                    isActive = active,
-                )
-                MainTabPage.DailyPage -> DailyScreen(
-                    scrollToTopTrigger = scrollToTopTrigger,
-                    innerPadding = innerPadding,
-                    isActive = active,
-                )
+                MainTabPage.HomePage -> HorizontalSafeArea {
+                    HomeScreen(
+                        scrollToTopTrigger = scrollToTopTrigger,
+                        innerPadding = innerPadding,
+                        showTopActions = showHomeTopActions,
+                        isActive = active,
+                        accountSheet = { visible, dismiss, unreadCount, showBadge ->
+                            AccountSettingSheet(visible, dismiss, unreadCount, showBadge)
+                        },
+                    )
+                }
+                MainTabPage.FollowPage -> HorizontalSafeArea {
+                    FollowScreen(
+                        scrollToTopTrigger = scrollToTopTrigger,
+                        innerPadding = innerPadding,
+                        parentPagerState = pagerState,
+                        isActive = active,
+                    )
+                }
+                MainTabPage.HotListPage -> HorizontalSafeArea {
+                    HotListScreen(
+                        innerPadding = innerPadding,
+                        scrollToTopTrigger = scrollToTopTrigger,
+                        isActive = active,
+                    )
+                }
+                MainTabPage.DailyPage -> HorizontalSafeArea {
+                    DailyScreen(
+                        scrollToTopTrigger = scrollToTopTrigger,
+                        innerPadding = innerPadding,
+                        isActive = active,
+                    )
+                }
                 MainTabPage.HistoryPage -> OnlineHistoryScreen(
                     isActive = active,
                     scrollToTopTrigger = scrollToTopTrigger,
@@ -167,6 +181,14 @@ internal fun MainTabsPager(
                 MainTabPage.AccountPage -> AccountSettingScreen(innerPadding = innerPadding, isActive = active)
             }
         }
+    }
+}
+
+/** 这几个主分页只使用 innerPadding 的上下留白；横屏时在外层统一避开左右系统栏和刘海，并消费掉，页内顶栏不会重复留白。 */
+@Composable
+private fun HorizontalSafeArea(content: @Composable () -> Unit) {
+    Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
+        content()
     }
 }
 
