@@ -35,6 +35,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -64,6 +66,7 @@ import com.github.zly2006.zhihu.theme.LocalAppSkinTokens
 import com.github.zly2006.zhihu.ui.components.AppCard
 import com.github.zly2006.zhihu.ui.components.AppChip
 import com.github.zly2006.zhihu.ui.components.AppDimens
+import com.github.zly2006.zhihu.ui.components.AppIcon
 import com.github.zly2006.zhihu.ui.components.AppTextButton
 import com.github.zly2006.zhihu.ui.components.AuthorBadge
 import com.github.zly2006.zhihu.ui.components.appTitleClickActions
@@ -239,6 +242,7 @@ private fun ArticleVotersSocialCredit(
     environment: PaginationEnvironment,
     onShowVoters: () -> Unit,
 ) {
+    val skin = LocalAppSkinTokens.current
     Box(modifier = Modifier.fillMaxWidth()) {
         val text = viewModel.votersSocialText.ifBlank {
             when (article.type) {
@@ -246,8 +250,9 @@ private fun ArticleVotersSocialCredit(
                 ArticleType.Article -> ContentStrings.articleUpvotes(viewModel.votersTotal, formatCompactCount(viewModel.votersTotal))
             }
         }
-        val votersTextModifier = if (article.type == ArticleType.Answer && viewModel.httpClient != null) {
-            Modifier.contentClickable {
+        val canShowVoters = article.type == ArticleType.Answer && viewModel.httpClient != null
+        val votersTextModifier = if (canShowVoters) {
+            Modifier.contentClickable(onClickLabel = ContentStrings.viewVoters) {
                 onShowVoters()
                 if (viewModel.voters.isEmpty()) {
                     viewModel.loadMoreVoters(environment, reset = true)
@@ -256,14 +261,25 @@ private fun ArticleVotersSocialCredit(
         } else {
             Modifier
         }
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = votersTextModifier,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        // 与下方发布、编辑时间使用同一套皮肤字号；可点开赞同者时用箭头提示这是入口。
+        Row(modifier = votersTextModifier, verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = text,
+                style = skin.footnote2,
+                color = skin.onSurfaceVariantSummary,
+                modifier = Modifier.weight(1f, fill = false),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (canShowVoters) {
+                AppIcon(
+                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                    modifier = Modifier.size(AppDimens.IconSizeSmall),
+                    tint = skin.onSurfaceVariantSummary,
+                )
+            }
+        }
     }
     if (viewModel.aigcSupportVoterCount > 0) {
         Spacer(modifier = Modifier.height(4.dp))
@@ -272,8 +288,8 @@ private fun ArticleVotersSocialCredit(
                 ArticleType.Answer -> ContentStrings.answerAiVotes(viewModel.aigcSupportVoterCount, formatCompactCount(viewModel.aigcSupportVoterCount))
                 ArticleType.Article -> ContentStrings.articleAiVotes(viewModel.aigcSupportVoterCount, formatCompactCount(viewModel.aigcSupportVoterCount))
             },
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.error,
+            style = skin.footnote2,
+            color = skin.error,
         )
     }
 }
