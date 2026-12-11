@@ -810,9 +810,11 @@ internal actual object MiuixPrimitives {
         ) {
             RegisterOverlayBlur()
             WindowUserMessageLayer()
+            val tokens = LocalAppSkinTokens.current
+            // Miuix 的 Text 不读取 Material 的 LocalTextStyle，标题与正文要显式给出字号，否则都会退回正文字号。
             AppModalContent(
-                title = title?.let { value -> { MiuixText(value) } },
-                text = summary?.let { value -> { MiuixText(value) } },
+                title = title?.let { value -> { MiuixText(value, color = tokens.onSurface, style = tokens.title2) } },
+                text = summary?.let { value -> { MiuixText(value, color = tokens.onSurface, style = tokens.main) } },
                 confirmButton = {
                     MiuixTextButton(
                         confirmText,
