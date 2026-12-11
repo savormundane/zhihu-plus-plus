@@ -48,6 +48,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
@@ -70,6 +71,8 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun CommentScreenMobileComposer(
     editorTitle: String,
+    /** 入口条上替代 [editorTitle] 显示的文字：未发送的草稿或回复对象；为空时显示 [editorTitle]。 */
+    entryLabel: String?,
     composerOpen: Boolean,
     onOpen: () -> Unit,
     /** 面板关闭后的收尾：停止试听、收起表情面板、清除输入焦点标记。 */
@@ -103,7 +106,12 @@ internal fun CommentScreenMobileComposer(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             AppIcon(Icons.AutoMirrored.Outlined.Comment, contentDescription = null, modifier = Modifier.size(AppDimens.IconSizeMedium))
-            Text(editorTitle, style = skin.main)
+            Text(
+                entryLabel ?: editorTitle,
+                style = skin.main,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
     if (composerOpen) {

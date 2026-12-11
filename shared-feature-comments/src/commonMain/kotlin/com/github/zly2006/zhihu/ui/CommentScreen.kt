@@ -906,8 +906,22 @@ internal fun CommentScreen(
                     }
                 } else {
                     val entryThread = if (composerOpen) editorContent else resolvedContent
+                    // 收起时入口条要能看出未发送的草稿和回复对象，和 0.32.1 的输入框一致。
+                    val entryDraft = threads
+                        .draftFor(entryThread)
+                        .text
+                        .lineSequence()
+                        .firstOrNull(String::isNotBlank)
+                        ?.trim()
+                    val entryReplyAuthor = activeCommentItem
+                        ?.takeIf { (entryThread as? CommentHolder)?.commentId == it.item.id }
+                        ?.item
+                        ?.author
+                        ?.name
+                        ?.takeIf(String::isNotBlank)
                     CommentScreenMobileComposer(
                         editorTitle = if (entryThread is CommentHolder) CommentsStrings.writeReply else CommentsStrings.writeComment,
+                        entryLabel = entryDraft ?: entryReplyAuthor?.let { CommentsStrings.replyPlaceholder(it) },
                         composerOpen = composerOpen,
                         onOpen = {
                             if (editorContent != resolvedContent && canChangeReply(resolvedContent)) quickReply = null
