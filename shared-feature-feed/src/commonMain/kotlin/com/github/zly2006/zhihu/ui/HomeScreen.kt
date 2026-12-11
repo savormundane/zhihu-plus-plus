@@ -418,11 +418,10 @@ fun HomeScreen(
         onlineNotificationRepository = onlineNotificationRepository,
     )
 
-    LaunchedEffect(viewModel.errorText, account.login) {
-        if (account.login) {
-            viewModel.errorMessage?.let {
-                userMessages.showMessage(it, UserMessageDuration.Long)
-            }
+    // 游客同样可以下拉刷新首页，失败提示不能只给登录用户。
+    LaunchedEffect(viewModel.errorText) {
+        viewModel.errorMessage?.let {
+            userMessages.showMessage(it, UserMessageDuration.Long)
         }
     }
 
