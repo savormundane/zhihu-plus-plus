@@ -403,7 +403,7 @@
     <string name="show_github_token">Show GitHub token</string>
     <string name="privacy">Privacy</string>
     <string name="allow_telemetry">Allow telemetry</string>
-    <string name="telemetry_description">Used only to count users. Does not include personal information</string>
+    <string name="telemetry_description">On by default on Android. Sends launch and sign-in events, app version and a stable MD5 account identifier to redenmc.com.</string>
     <string name="aigc_marking">Enable AI-generated content labels</string>
     <string name="aigc_marking_description">When enabled, sends the content you are viewing to our server so you can see whether other users consider it AI-generated. Off by default. No private information is sent.</string>
     <string name="reminder_quarter_hour">Every 15 minutes</string>
@@ -654,7 +654,7 @@
     <string name="search_blocked_history_description">View recently filtered content.</string>
     <string name="search_github_token_description">Configure the GitHub API token used to check for updates.</string>
     <string name="search_nightly_description">Check for daily builds.</string>
-    <string name="search_telemetry_description">Control anonymous usage statistics.</string>
+    <string name="search_telemetry_description">Manage launch and sign-in statistics on Android.</string>
     <string name="search_aigc_description">See whether other users have marked content as possibly AI-generated.</string>
     <string name="search_reminder_description">Set the reminder interval for continuous use.</string>
     <string name="search_quit_window_description">Quit the macOS app when its last window closes. Off by default.</string>

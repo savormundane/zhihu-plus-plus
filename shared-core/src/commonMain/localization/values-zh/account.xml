@@ -33,8 +33,8 @@
     <string name="login_terms_notice">在使用本应用的过程中，我承诺遵守知乎使用协议 %1$s 。我保证在使用过程中不侵犯知乎及其他作者的著作权，使用本应用产生的一切输出仅用于个人浏览和备份，不会进行传播等其他影响作者著作权的行为。</string>
     <string name="login_view_terms">查看协议</string>
     <string name="login_privacy_title">隐私与遥测</string>
-    <string name="login_privacy_summary">匿名使用统计可随时在设置中关闭。</string>
-    <string name="login_privacy_notice">我知晓，本应用可能会收集部分匿名化的使用信息来确定使用人数，我可以在设置中随时关闭此项遥测。</string>
+    <string name="login_privacy_summary">Android 版默认开启使用统计，可随时关闭。</string>
+    <string name="login_privacy_notice">开启后，每次登录成功或登录后启动 Android 版，应用会向 redenmc.com 发送事件类型、应用版本和账号标识，用于统计使用人数。应用根据用户类型、个人主页网址中的名称（如有）和账号 ID 计算 MD5 标识。接收方可以关联同一账号的多次使用。关闭统计不影响其他功能。</string>
     <string name="login_view_settings">查看设置</string>
     <string name="phone_country">国家或地区：%1$s %2$s ▾</string>
     <string name="sms_code">短信验证码</string>

@@ -403,7 +403,7 @@
     <string name="show_github_token">显示 GitHub Token</string>
     <string name="privacy">隐私</string>
     <string name="allow_telemetry">允许发送遥测统计数据</string>
-    <string name="telemetry_description">仅用于统计使用人数，不包含个人隐私</string>
+    <string name="telemetry_description">Android 版默认开启。向 redenmc.com 发送启动和登录事件、应用版本及可关联同一账号的 MD5 标识。</string>
     <string name="aigc_marking">启用 AIGC 标记</string>
     <string name="aigc_marking_description">如果启用，会把你正在浏览的内容发送到我们的服务器，这样你可以知道其他用户是否认为其疑似 AIGC。默认关闭，不会发送隐私信息。</string>
     <string name="reminder_quarter_hour">每 15 分钟</string>
@@ -654,7 +654,7 @@
     <string name="search_blocked_history_description">查看最近被过滤的内容。</string>
     <string name="search_github_token_description">配置更新检查时使用的 GitHub API 令牌。</string>
     <string name="search_nightly_description">检查每日构建版本。</string>
-    <string name="search_telemetry_description">控制匿名使用统计。</string>
+    <string name="search_telemetry_description">管理 Android 版的启动和登录统计。</string>
     <string name="search_aigc_description">开启后可查看其他用户对内容是否疑似 AIGC 的标记。</string>
     <string name="search_reminder_description">设置连续使用提醒的间隔。</string>
     <string name="search_quit_window_description">关闭最后一个窗口时同时退出 macOS 应用；默认关闭。</string>
