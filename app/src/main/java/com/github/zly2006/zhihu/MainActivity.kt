@@ -57,7 +57,6 @@ import com.github.zly2006.zhihu.account.InvalidRefreshTokenException
 import com.github.zly2006.zhihu.account.ZhihuAccountClient
 import com.github.zly2006.zhihu.account.androidZhihuAccountStore
 import com.github.zly2006.zhihu.account.createAndroidAccountStore
-import com.github.zly2006.zhihu.data.AccountData
 import com.github.zly2006.zhihu.data.isZhihuRequestHost
 import com.github.zly2006.zhihu.data.redactDiagnosticText
 import com.github.zly2006.zhihu.data.resolveVideoPlaybackUrl
@@ -266,7 +265,7 @@ class MainActivity : ComponentActivity() {
             lifecycleScope.launch(Dispatchers.IO) { clearShareImageCache(applicationContext) }
         }
         continuousUsageReminderManager = ContinuousUsageReminderManager(this)
-        AccountData.loadData(this)
+        val accountStore = androidZhihuAccountStore(this)
         androidKeywordSemanticMatcher = NlpServiceKeywordSemanticMatcher
         androidKeywordWeightExtractor = KeywordWeightExtractor { text, topN ->
             NLPService.extractKeywordsWithWeight(text, topN)
@@ -276,7 +275,7 @@ class MainActivity : ComponentActivity() {
         val settings = androidSettingsStore(this)
         val lastLaunchTimestamp = settings.getLong(KEY_LAST_LAUNCH_TIMESTAMP, 0L)
         val now = System.currentTimeMillis()
-        val accountClient = androidZhihuAccountStore(this).client
+        val accountClient = accountStore.client
         lifecycleScope.launch(Dispatchers.IO) {
             try {
                 accountClient.refreshCredentials()
@@ -286,7 +285,7 @@ class MainActivity : ComponentActivity() {
                 throw error
             } catch (_: Exception) {
                 withContext(Dispatchers.Main.immediate) {
-                    if (androidZhihuAccountStore(this@MainActivity).client === accountClient) {
+                    if (accountStore.client === accountClient) {
                         userMessages.showLongMessage(HostStrings.refreshLoginFailed)
                     }
                 }
@@ -325,7 +324,7 @@ class MainActivity : ComponentActivity() {
             AppStartupSplash(enabled = playStartup) {
                 ZhihuTheme {
                     CompositionLocalProvider(
-                        LocalZhihuAccountStore provides androidZhihuAccountStore(this@MainActivity),
+                        LocalZhihuAccountStore provides accountStore,
                         LocalPageTurnDispatcher provides pageTurnDispatcher,
                     ) {
                         WindowUserMessageHost(modifier = Modifier.semantics { testTagsAsResourceId = true }) {
@@ -364,7 +363,7 @@ class MainActivity : ComponentActivity() {
             @OptIn(DelicateCoroutinesApi::class)
             GlobalScope.launch(Dispatchers.IO) {
                 try {
-                    UpdateManager.autoCheckForUpdate(app, androidZhihuAccountStore(app).engine)
+                    UpdateManager.autoCheckForUpdate(app, accountStore.engine)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {

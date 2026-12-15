@@ -19,55 +19,57 @@ package com.github.zly2006.zhihu.util
 
 import android.content.Context
 import com.github.zly2006.zhihu.account.androidZhihuAccountStore
-import com.github.zly2006.zhihu.data.AccountData
+import com.github.zly2006.zhihu.data.Person
+import com.github.zly2006.zhihu.data.ZhihuJson
 import com.github.zly2006.zhihu.platform.androidSettingsStore
 import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
-import kotlinx.coroutines.DelicateCoroutinesApi
-import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.security.MessageDigest
 
-@OptIn(DelicateCoroutinesApi::class)
+/** 仅用发起事件的登录会话生成上游统计标识。关闭时不读取账号，切号时取消未完成的请求。 */
 fun telemetry(context: Context, usage: String) {
     require(usage in listOf("start", "login")) {
         "Usage must be either 'start' or 'login', but was '$usage'."
     }
-    val settings = androidSettingsStore(context)
-    val data = AccountData.loadData(context)
-    if (settings.getBoolean("allowTelemetry", true)) {
-        val versionName = runCatching {
-            context.packageManager.getPackageInfo(context.packageName, 0).versionName
-        }.getOrNull() ?: "unknown"
-        GlobalScope.launch {
-            try {
+    val app = context.applicationContext
+    val settings = androidSettingsStore(app)
+    if (!settings.getBoolean("allowTelemetry", true)) return
+
+    val store = androidZhihuAccountStore(app)
+    val owner = store.client
+    store.engine.launch(Dispatchers.IO) {
+        try {
+            owner.withCurrentOwnerOperation {
+                val session = owner.load()
+                if (!session.login) return@withCurrentOwnerOperation
+                val profile = session.self ?: return@withCurrentOwnerOperation
+                val self = ZhihuJson.decodeJson<Person>(profile)
                 val hash = MessageDigest
                     .getInstance("MD5")
                     .apply {
-                        data.self!!
-                            .userType
-                            .toByteArray()
-                            .let(this::update)
-                        data.self.urlToken
-                            ?.toByteArray()
-                            ?.let(this::update)
-                    }.digest(data.self!!.id.toByteArray())
+                        update(self.userType.toByteArray())
+                        self.urlToken?.let { update(it.toByteArray()) }
+                    }.digest(self.id.toByteArray())
                     .toHexString()
-                androidZhihuAccountStore(context)
-                    .client
-                    .httpClient()
-                    .post("https://redenmc.com/api/zhihu/usage?client_hash=$hash&usage=$usage") {
-                        contentType(ContentType.Application.Json)
-                        header(
-                            HttpHeaders.UserAgent,
-                            "Zhihu++/$versionName",
-                        )
-                    }
-            } catch (_: Throwable) {
+                val versionName = runCatching {
+                    app.packageManager.getPackageInfo(app.packageName, 0).versionName
+                }.getOrNull() ?: "unknown"
+                if (!settings.getBoolean("allowTelemetry", true)) return@withCurrentOwnerOperation
+                owner.httpClient(useCookies = false).post("https://redenmc.com/api/zhihu/usage?client_hash=$hash&usage=$usage") {
+                    contentType(ContentType.Application.Json)
+                    header(HttpHeaders.UserAgent, "Zhihu++/$versionName")
+                }
             }
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            // 统计失败不影响启动和登录，也不记录带有账号标识的请求地址。
         }
     }
 }
