@@ -84,88 +84,29 @@ fun WebView.setupWebViewClient(onPageFinished: ((String) -> Unit)? = null) {
         .addPathHandler("/user-files/", UserFilesPathHandler(context))
         .build()
 
-    // 设置WebChromeClient来监控控制台消息和加载进度
+    // 网页控制台、资源地址和服务器错误描述可能含有私密信息，日志只保留定位所需的行号或错误码。
     this.webChromeClient = object : WebChromeClient() {
         override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {
-            consoleMessage?.let { msg ->
-                val logLevel = when (msg.messageLevel()) {
-                    ConsoleMessage.MessageLevel.ERROR -> Log.ERROR
-                    ConsoleMessage.MessageLevel.WARNING -> Log.WARN
-                    ConsoleMessage.MessageLevel.DEBUG -> Log.DEBUG
-                    else -> Log.INFO
-                }
-                Log.println(logLevel, "WebView-Console", "${msg.sourceId()}:${msg.lineNumber()} - ${msg.message()}")
+            if (consoleMessage?.messageLevel() == ConsoleMessage.MessageLevel.ERROR) {
+                Log.w("WebView-Console", "Script error at line ${consoleMessage.lineNumber()}")
             }
             return true
-        }
-
-        override fun onProgressChanged(view: WebView?, newProgress: Int) {
-            super.onProgressChanged(view, newProgress)
-            Log.d("WebView-Progress", "Page loading progress: $newProgress%")
         }
     }
 
     this.webViewClient = object : WebViewClientCompat() {
-        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
-            val url = request.url.toString()
-
-            // 记录所有资源请求
-            Log.d("WebView-Resource", "Requesting: $url")
-
-            // 特别记录图片请求
-            if (url.contains(".jpg", true) ||
-                url.contains(".jpeg", true) ||
-                url.contains(".png", true) ||
-                url.contains(".gif", true) ||
-                url.contains(".webp", true) ||
-                url.contains(".svg", true)
-            ) {
-                Log.i("WebView-Image", "Loading image: $url")
-            }
-
-            return assetLoader.shouldInterceptRequest(request.url)
-        }
+        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
+            assetLoader.shouldInterceptRequest(request.url)
 
         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceErrorCompat) {
             super.onReceivedError(view, request, error)
-            val url = request.url.toString()
-            val errorDescription = "${error.errorCode}: ${error.description}"
-
-            // 记录资源加载错误
-            Log.e("WebView-Error", "Failed to load resource: $url - $errorDescription")
-
-            // 特别记录图片加载失败
-            if (url.contains(".jpg", true) ||
-                url.contains(".jpeg", true) ||
-                url.contains(".png", true) ||
-                url.contains(".gif", true) ||
-                url.contains(".webp", true) ||
-                url.contains(".svg", true)
-            ) {
-                Log.e("WebView-Image-Error", "Failed to load image: $url - $errorDescription")
-            }
+            Log.e("WebView-Error", "Resource error ${error.errorCode}")
         }
 
         override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, errorResponse: WebResourceResponse) {
             super.onReceivedHttpError(view, request, errorResponse)
             observeHttpFailure(request, errorResponse)
-            val url = request.url.toString()
-            val statusCode = errorResponse.statusCode
-            val reasonPhrase = errorResponse.reasonPhrase ?: "unknown"
-
-            // 记录HTTP错误
-            Log.e("WebView-HTTP-Error", "HTTP error for: $url - $statusCode $reasonPhrase")
-
-            // 特别记录图片HTTP错误
-            if (url.contains(".jpg", true) ||
-                url.contains(".jpeg", true) ||
-                url.contains(".png", true) ||
-                url.contains(".gif", true) ||
-                url.contains(".webp", true) ||
-                url.contains(".svg", true)
-            ) {
-                Log.e("WebView-Image-HTTP-Error", "Image HTTP error: $url - $statusCode $reasonPhrase")
-            }
+            Log.e("WebView-HTTP-Error", "HTTP ${errorResponse.statusCode}")
         }
 
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
@@ -194,7 +135,6 @@ fun WebView.setupWebViewClient(onPageFinished: ((String) -> Unit)? = null) {
 
         override fun onPageFinished(view: WebView, url: String) {
             super.onPageFinished(view, url)
-            Log.i("WebView-Page", "Page finished loading: $url")
 
             if (view is CustomWebView) {
                 if (view.htmlClickListener != null) {
